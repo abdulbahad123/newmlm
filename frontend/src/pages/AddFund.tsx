@@ -26,6 +26,7 @@ export const AddFund: React.FC = () => {
   const [wallets, setWallets] = useState<SandboxWallet[]>([]);
   const [mmAccount, setMmAccount] = useState<string | null>(null);
   const [gatewayPayment, setGatewayPayment] = useState<any>(null);
+  const [gatewayNetwork, setGatewayNetwork] = useState<'BEP20' | 'ERC20' | 'TRC20'>('BEP20');
   const [amountUsdt, setAmountUsdt] = useState('10');
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [confirmModal, setConfirmModal] = useState(false);
@@ -133,7 +134,10 @@ export const AddFund: React.FC = () => {
     setError(null);
     setResult(null);
     try {
-      const { data } = await api.post('/crypto/gateway/create', { amount_usdt: numericUsdt });
+      const { data } = await api.post('/crypto/gateway/create', {
+        amount_usdt: numericUsdt,
+        network: gatewayNetwork,
+      });
       setGatewayPayment(data.payment);
     } catch (err: any) {
       setError(err.response?.data?.message || 'Failed to create gateway payment.');
@@ -174,7 +178,9 @@ export const AddFund: React.FC = () => {
                   {mode.replace('_', ' ')}
                 </span>
               </div>
-              <p className="text-xs text-slate-400 mt-0.5">BNB Smart Chain (BEP20) • Tether USD (USDT)</p>
+              <p className="text-xs text-slate-400 mt-0.5">
+                {mode === 'sandbox' && connected ? connected.network : 'BEP20 • ERC20 (Ethereum) • TRC20 (TRON)'} • Tether USD (USDT)
+              </p>
             </div>
 
             {mode === 'sandbox' ? (
@@ -264,13 +270,34 @@ export const AddFund: React.FC = () => {
               )}
 
               {(mode === 'nowpayments_sandbox' || mode === 'nowpayments_live') && (
-                <button
-                  disabled={loading || numericUsdt < 1}
-                  onClick={handleCreateGatewayPayment}
-                  className="btn-electric w-full py-3 rounded-xl text-white font-bold text-sm disabled:opacity-40"
-                >
-                  {loading ? 'Creating Payment Address...' : `GENERATE NOWPAYMENTS ADDRESS (${numericUsdt} USDT)`}
-                </button>
+                <div className="space-y-3">
+                  <div>
+                    <label className="block text-xs text-slate-300 mb-1.5">Select Crypto Network</label>
+                    <div className="grid grid-cols-3 gap-2">
+                      {(['BEP20', 'ERC20', 'TRC20'] as const).map((net) => (
+                        <button
+                          type="button"
+                          key={net}
+                          onClick={() => setGatewayNetwork(net)}
+                          className={`py-2 rounded-xl text-xs font-bold border ${
+                            gatewayNetwork === net
+                              ? 'bg-blue-600/25 border-blue-500 text-white'
+                              : 'bg-white/5 border-white/10 text-slate-400'
+                          }`}
+                        >
+                          {net}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <button
+                    disabled={loading || numericUsdt < 1}
+                    onClick={handleCreateGatewayPayment}
+                    className="btn-electric w-full py-3 rounded-xl text-white font-bold text-sm disabled:opacity-40"
+                  >
+                    {loading ? 'Creating Payment Address...' : `GENERATE ${gatewayNetwork} ADDRESS (${numericUsdt} USDT)`}
+                  </button>
+                </div>
               )}
             </>
           ) : (

@@ -75,7 +75,15 @@ class CryptoGatewayController extends Controller
     {
         $validated = $request->validate([
             'amount_usdt' => ['required', 'numeric', 'min:1', 'max:100000'],
+            'network' => ['nullable', 'in:BEP20,ERC20,TRC20'],
         ]);
+
+        $net = $validated['network'] ?? 'BEP20';
+        $payCurrency = match ($net) {
+            'ERC20' => 'usdterc20',
+            'TRC20' => 'usdttrc20',
+            default => 'usdtbsc',
+        };
 
         $amountUsdt = round((float) $validated['amount_usdt'], 2);
         $usdtRate = (float) SystemSetting::getValue('usdt_rate', '85');
@@ -83,12 +91,12 @@ class CryptoGatewayController extends Controller
         $orderId = 'NYK-' . $request->user()->uid . '-' . time();
         $ipnUrl = url('/api/crypto/gateway/ipn');
 
-        $payment = $gateway->createNowPaymentsPayment($amountUsdt, $orderId, $ipnUrl);
+        $payment = $gateway->createNowPaymentsPayment($amountUsdt, $orderId, $ipnUrl, $payCurrency);
 
         $deposit = Deposit::create([
             'user_id' => $request->user()->id,
             'type' => 'web3_usdt',
-            'payment_method' => 'NOWPAYMENTS_USDT_BEP20',
+            'payment_method' => "NOWPAYMENTS_USDT_{$net}",
             'payment_type' => $orderId,
             'amount_usdt' => (float) ($payment['pay_amount'] ?? $amountUsdt),
             'amount_inr' => $amountInr,

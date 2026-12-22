@@ -29,17 +29,31 @@ class CryptoSandboxController extends Controller
     {
         $validated = $request->validate([
             'label' => ['nullable', 'string', 'max:80'],
+            'network' => ['nullable', 'in:BNB Smart Chain (BEP20),Ethereum (ERC20),TRON (TRC20)'],
         ]);
 
-        $wallet = DB::transaction(function () use ($request, $validated) {
+        $network = $validated['network'] ?? 'BNB Smart Chain (BEP20)';
+
+        $wallet = DB::transaction(function () use ($request, $validated, $network) {
             CryptoWallet::where('user_id', $request->user()->id)->update(['is_connected' => false]);
-            $address = '0x' . bin2hex(random_bytes(20));
+
+            if ($network === 'TRON (TRC20)') {
+                $chars = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+                $address = 'T';
+                for ($i = 0; $i < 33; $i++) {
+                    $address .= $chars[random_int(0, strlen($chars) - 1)];
+                }
+            } else {
+                $address = '0x' . bin2hex(random_bytes(20));
+            }
+
+            $shortNet = str_contains($network, 'ERC20') ? 'ERC20' : (str_contains($network, 'TRC20') ? 'TRC20' : 'BEP20');
 
             $wallet = CryptoWallet::create([
                 'user_id' => $request->user()->id,
-                'label' => $validated['label'] ?? 'Sandbox Wallet #' . random_int(100, 999),
+                'label' => $validated['label'] ?? "{$shortNet} Test Wallet #" . random_int(100, 999),
                 'address' => $address,
-                'network' => 'BNB Smart Chain (BEP20)',
+                'network' => $network,
                 'usdt_balance' => 2500.000000,
                 'bnb_balance' => 1.500000,
                 'is_connected' => true,
@@ -50,7 +64,7 @@ class CryptoSandboxController extends Controller
             return $wallet;
         });
 
-        return response()->json(['message' => 'Test wallet created & connected.', 'wallet' => $wallet], 201);
+        return response()->json(['message' => "{$network} test wallet created & connected.", 'wallet' => $wallet], 201);
     }
 
     public function connectWallet(Request $request)
@@ -146,12 +160,18 @@ class CryptoSandboxController extends Controller
             $wallet->decrement('usdt_balance', $amountUsdt);
             $wallet->decrement('bnb_balance', $gasFeeBnb);
 
-            $txHash = '0x' . bin2hex(random_bytes(32));
+            $txHash = $wallet->network === 'TRON (TRC20)'
+                ? bin2hex(random_bytes(32))
+                : '0x' . bin2hex(random_bytes(32));
+
+            $method = str_contains($wallet->network, 'ERC20')
+                ? 'USDT_ERC20'
+                : (str_contains($wallet->network, 'TRC20') ? 'USDT_TRC20' : 'USDT_BEP20');
 
             $deposit = Deposit::create([
                 'user_id' => $request->user()->id,
                 'type' => 'web3_usdt',
-                'payment_method' => 'USDT_BEP20',
+                'payment_method' => $method,
                 'amount_usdt' => $amountUsdt,
                 'amount_inr' => $amountInr,
                 'tx_hash' => $txHash,

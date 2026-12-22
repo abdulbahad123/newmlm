@@ -19,7 +19,7 @@ class CryptoGatewayService
             : 'https://api-sandbox.nowpayments.io/v1';
     }
 
-    public function createNowPaymentsPayment(float $priceAmountUsd, string $orderId, string $ipnUrl): array
+    public function createNowPaymentsPayment(float $priceAmountUsd, string $orderId, string $ipnUrl, string $payCurrency = 'usdtbsc'): array
     {
         $apiKey = SystemSetting::getValue('nowpayments_api_key', env('NOWPAYMENTS_API_KEY', ''));
         if (!$apiKey) {
@@ -32,7 +32,7 @@ class CryptoGatewayService
         ])->timeout(15)->post($this->getNowPaymentsBaseUrl() . '/payment', [
             'price_amount' => $priceAmountUsd,
             'price_currency' => 'usd',
-            'pay_currency' => 'usdtbsc',
+            'pay_currency' => $payCurrency,
             'ipn_callback_url' => $ipnUrl,
             'order_id' => $orderId,
             'order_description' => "Nooryak Fund Deposit #{$orderId}",

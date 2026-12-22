@@ -293,9 +293,21 @@ class FinancialController extends Controller
 
         $validated = $request->validate([
             'amount_inr' => ['required', 'numeric', "min:{$minWithdraw}", 'max:1000000'],
-            'destination_address' => ['required', 'regex:/^0x[a-fA-F0-9]{40}$/'],
+            'network' => ['nullable', 'in:BNB Smart Chain (BEP20),Ethereum (ERC20),TRON (TRC20)'],
+            'destination_address' => ['required', 'string', 'max:100'],
             'instant_test_payout' => ['nullable', 'boolean'],
         ]);
+
+        $network = $validated['network'] ?? 'BNB Smart Chain (BEP20)';
+        if ($network === 'TRON (TRC20)') {
+            if (!preg_match('/^T[a-zA-Z0-9]{33}$/', $validated['destination_address'])) {
+                return response()->json(['message' => 'Invalid TRON (TRC20) address. Must start with T and be 34 characters.'], 422);
+            }
+        } else {
+            if (!preg_match('/^0x[a-fA-F0-9]{40}$/', $validated['destination_address'])) {
+                return response()->json(['message' => 'Invalid BEP20/ERC20 address. Must start with 0x followed by 40 hex characters.'], 422);
+            }
+        }
 
         $amountInr = round((float) $validated['amount_inr'], 2);
         $feeInr = round($amountInr * ($feePercent / 100), 2);
@@ -303,7 +315,7 @@ class FinancialController extends Controller
         $amountUsdt = round($netInr / max(1, $usdtRate), 6);
         $useInstantTest = ($validated['instant_test_payout'] ?? true) && $autoSettle;
 
-        $withdrawal = DB::transaction(function () use ($request, $validated, $amountInr, $feeInr, $netInr, $amountUsdt, $useInstantTest) {
+        $withdrawal = DB::transaction(function () use ($request, $validated, $network, $amountInr, $feeInr, $netInr, $amountUsdt, $useInstantTest) {
             $user = User::where('id', $request->user()->id)->lockForUpdate()->first();
             if ((float) $user->main_wallet < $amountInr) {
                 abort(422, 'Insufficient Main Wallet balance.');
@@ -315,7 +327,7 @@ class FinancialController extends Controller
             $status = 'Pending';
 
             if ($useInstantTest) {
-                $txHash = '0x' . bin2hex(random_bytes(32));
+                $txHash = $network === 'TRON (TRC20)' ? bin2hex(random_bytes(32)) : ('0x' . bin2hex(random_bytes(32)));
                 $status = 'Completed';
 
                 // If destination matches user's sandbox wallet, credit Test USDT immediately
@@ -338,7 +350,7 @@ class FinancialController extends Controller
                 'net_inr' => $netInr,
                 'amount_usdt' => $amountUsdt,
                 'destination_address' => $validated['destination_address'],
-                'network' => 'BNB Smart Chain (BEP20)',
+                'network' => $network,
                 'tx_hash' => $txHash,
                 'is_test_payout' => $useInstantTest,
                 'status' => $status,

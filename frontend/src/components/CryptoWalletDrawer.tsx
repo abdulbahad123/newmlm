@@ -25,6 +25,7 @@ export const CryptoWalletDrawer: React.FC<Props> = ({ open, onClose, onWalletUpd
   const [loading, setLoading] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [copiedAddr, setCopiedAddr] = useState<string | null>(null);
+  const [newNetwork, setNewNetwork] = useState('BNB Smart Chain (BEP20)');
 
   const loadWallets = async () => {
     setLoading(true);
@@ -62,8 +63,10 @@ export const CryptoWalletDrawer: React.FC<Props> = ({ open, onClose, onWalletUpd
   const handleCreate = async () => {
     setMsg(null);
     const nextNum = wallets.reduce((max, w) => Math.max(max, w.id), 0) + 1;
+    const shortNet = newNetwork.includes('ERC20') ? 'ERC20' : newNetwork.includes('TRC20') ? 'TRC20' : 'BEP20';
     const { data } = await api.post('/crypto/wallets', {
-      label: `BEP20 Test Wallet #${nextNum}`,
+      label: `${shortNet} Test Wallet #${nextNum}`,
+      network: newNetwork,
     });
     setMsg(data.message);
     await loadWallets();
@@ -98,7 +101,7 @@ export const CryptoWalletDrawer: React.FC<Props> = ({ open, onClose, onWalletUpd
             </div>
             <div>
               <h2 className="text-base font-bold text-white">Crypto Wallet Sandbox</h2>
-              <p className="text-[11px] text-amber-400 font-medium">TEST MODE • BNB Smart Chain (BEP20)</p>
+              <p className="text-[11px] text-amber-400 font-medium">TEST MODE • BEP20 • ERC20 • TRC20</p>
             </div>
           </div>
           <button onClick={onClose} className="p-2 rounded-lg hover:bg-white/10 text-slate-400">
@@ -120,9 +123,9 @@ export const CryptoWalletDrawer: React.FC<Props> = ({ open, onClose, onWalletUpd
           </div>
         )}
 
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Your Test Wallets</span>
-          <div className="flex gap-2">
+        <div className="space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Your Test Wallets</span>
             <button
               onClick={loadWallets}
               className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300"
@@ -130,9 +133,20 @@ export const CryptoWalletDrawer: React.FC<Props> = ({ open, onClose, onWalletUpd
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             </button>
+          </div>
+          <div className="flex gap-2">
+            <select
+              value={newNetwork}
+              onChange={(e) => setNewNetwork(e.target.value)}
+              className="flex-1 bg-white/5 border border-white/15 rounded-xl px-3 py-1.5 text-xs text-white"
+            >
+              <option value="BNB Smart Chain (BEP20)" className="bg-slate-900">BNB Smart Chain (BEP20)</option>
+              <option value="Ethereum (ERC20)" className="bg-slate-900">Ethereum (ERC20)</option>
+              <option value="TRON (TRC20)" className="bg-slate-900">TRON (TRC20)</option>
+            </select>
             <button
               onClick={handleCreate}
-              className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium"
+              className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shrink-0"
             >
               <Plus className="w-3.5 h-3.5" /> New Wallet
             </button>
@@ -150,7 +164,10 @@ export const CryptoWalletDrawer: React.FC<Props> = ({ open, onClose, onWalletUpd
               }`}
             >
               <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-semibold text-white">{w.label}</span>
+                <div>
+                  <span className="text-sm font-semibold text-white">{w.label}</span>
+                  <div className="text-[10px] text-blue-300">{w.network}</div>
+                </div>
                 <div className="flex items-center gap-2">
                   {w.is_connected ? (
                     <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
@@ -192,8 +209,12 @@ export const CryptoWalletDrawer: React.FC<Props> = ({ open, onClose, onWalletUpd
                   <div className="text-sm font-bold text-emerald-400">{Number(w.usdt_balance).toFixed(2)} USDT</div>
                 </div>
                 <div className="p-2.5 rounded-xl bg-black/30 border border-white/5">
-                  <div className="text-[10px] text-slate-400">Test BNB (Gas)</div>
-                  <div className="text-sm font-bold text-amber-400">{Number(w.bnb_balance).toFixed(4)} BNB</div>
+                  <div className="text-[10px] text-slate-400">
+                    Test {w.network?.includes('ERC20') ? 'ETH' : w.network?.includes('TRC20') ? 'TRX' : 'BNB'} (Gas)
+                  </div>
+                  <div className="text-sm font-bold text-amber-400">
+                    {Number(w.bnb_balance).toFixed(4)} {w.network?.includes('ERC20') ? 'ETH' : w.network?.includes('TRC20') ? 'TRX' : 'BNB'}
+                  </div>
                 </div>
               </div>
 

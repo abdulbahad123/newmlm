@@ -8,6 +8,7 @@ export const Withdrawal: React.FC = () => {
   const { user, refreshUser } = useAuth();
   const [summary, setSummary] = useState<any>(null);
   const [amount, setAmount] = useState('');
+  const [network, setNetwork] = useState('BNB Smart Chain (BEP20)');
   const [address, setAddress] = useState(user?.wallet_address || '');
   const [instantTest, setInstantTest] = useState(true);
   const [msg, setMsg] = useState<string | null>(null);
@@ -41,6 +42,7 @@ export const Withdrawal: React.FC = () => {
     try {
       const { data } = await api.post('/withdraw', {
         amount_inr: numericAmount,
+        network,
         destination_address: address,
         instant_test_payout: instantTest,
       });
@@ -104,7 +106,22 @@ export const Withdrawal: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs text-slate-400 mb-1">Destination Crypto Wallet Address (BEP20)</label>
+              <label className="block text-xs text-slate-400 mb-1">Crypto Network</label>
+              <select
+                value={network}
+                onChange={(e) => setNetwork(e.target.value)}
+                className="w-full bg-white/5 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500"
+              >
+                <option value="BNB Smart Chain (BEP20)" className="bg-slate-900">BNB Smart Chain (BEP20)</option>
+                <option value="Ethereum (ERC20)" className="bg-slate-900">Ethereum (ERC20)</option>
+                <option value="TRON (TRC20)" className="bg-slate-900">TRON (TRC20)</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs text-slate-400 mb-1">
+                Destination Crypto Wallet Address ({network.includes('TRC20') ? 'T...' : '0x...'})
+              </label>
               <div className="relative">
                 <Wallet className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
