@@ -72,6 +72,32 @@ class CryptoSandboxController extends Controller
         return response()->json(['message' => 'Wallet connected.', 'wallet' => $wallet->fresh()]);
     }
 
+    public function deleteWallet(Request $request, int $id)
+    {
+        $user = $request->user();
+        $total = CryptoWallet::where('user_id', $user->id)->count();
+        if ($total <= 1) {
+            return response()->json(['message' => 'Cannot remove your only remaining wallet.'], 422);
+        }
+
+        $wallet = CryptoWallet::where('user_id', $user->id)->where('id', $id)->firstOrFail();
+
+        DB::transaction(function () use ($user, $wallet) {
+            $wasConnected = $wallet->is_connected;
+            $wallet->delete();
+
+            if ($wasConnected) {
+                $next = CryptoWallet::where('user_id', $user->id)->orderByDesc('id')->first();
+                if ($next) {
+                    $next->update(['is_connected' => true]);
+                    $user->update(['wallet_address' => $next->address]);
+                }
+            }
+        });
+
+        return response()->json(['message' => 'Test wallet removed.']);
+    }
+
     public function faucet(Request $request)
     {
         $validated = $request->validate([

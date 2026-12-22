@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Check, Copy, Coins, Plus, RefreshCw, ShieldCheck, Wallet, X } from 'lucide-react';
+import { Check, Copy, Coins, Plus, RefreshCw, ShieldCheck, Trash2, Wallet, X } from 'lucide-react';
 import api from '../lib/api';
 
 export interface SandboxWallet {
@@ -61,12 +61,25 @@ export const CryptoWalletDrawer: React.FC<Props> = ({ open, onClose, onWalletUpd
 
   const handleCreate = async () => {
     setMsg(null);
+    const nextNum = wallets.reduce((max, w) => Math.max(max, w.id), 0) + 1;
     const { data } = await api.post('/crypto/wallets', {
-      label: `BEP20 Test Wallet #${wallets.length + 1}`,
+      label: `BEP20 Test Wallet #${nextNum}`,
     });
     setMsg(data.message);
     await loadWallets();
     onWalletUpdated?.();
+  };
+
+  const handleDelete = async (walletId: number) => {
+    setMsg(null);
+    try {
+      const { data } = await api.delete(`/crypto/wallets/${walletId}`);
+      setMsg(data.message);
+      await loadWallets();
+      onWalletUpdated?.();
+    } catch (err: any) {
+      setMsg(err.response?.data?.message || 'Unable to remove wallet.');
+    }
   };
 
   const copyAddress = (addr: string) => {
@@ -138,18 +151,29 @@ export const CryptoWalletDrawer: React.FC<Props> = ({ open, onClose, onWalletUpd
             >
               <div className="flex items-center justify-between mb-2">
                 <span className="text-sm font-semibold text-white">{w.label}</span>
-                {w.is_connected ? (
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                    Connected
-                  </span>
-                ) : (
-                  <button
-                    onClick={() => handleConnect(w.id)}
-                    className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-600 hover:bg-indigo-500 text-white"
-                  >
-                    Connect
-                  </button>
-                )}
+                <div className="flex items-center gap-2">
+                  {w.is_connected ? (
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                      Connected
+                    </span>
+                  ) : (
+                    <button
+                      onClick={() => handleConnect(w.id)}
+                      className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-600 hover:bg-indigo-500 text-white"
+                    >
+                      Connect
+                    </button>
+                  )}
+                  {wallets.length > 1 && (
+                    <button
+                      onClick={() => handleDelete(w.id)}
+                      className="p-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 border border-rose-500/30"
+                      title="Remove test wallet"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
               </div>
 
               <div className="flex items-center justify-between gap-2 bg-black/40 px-3 py-2 rounded-lg border border-white/5 mb-3">

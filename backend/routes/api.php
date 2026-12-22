@@ -32,6 +32,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/wallets', [CryptoSandboxController::class, 'wallets']);
         Route::post('/wallets', [CryptoSandboxController::class, 'createWallet']);
         Route::post('/wallets/connect', [CryptoSandboxController::class, 'connectWallet']);
+        Route::delete('/wallets/{id}', [CryptoSandboxController::class, 'deleteWallet']);
         Route::post('/wallets/faucet', [CryptoSandboxController::class, 'faucet'])->middleware('throttle:financial');
         Route::post('/deposit', [CryptoSandboxController::class, 'simulateDeposit'])->middleware('throttle:financial');
 
