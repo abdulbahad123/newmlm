@@ -47,7 +47,7 @@ class DatabaseSeeder extends Seeder
             ['name' => 'Crown VIP Package', 'min_amount' => 2000, 'max_amount' => 50000, 'daily_roi_percent' => 1.80, 'direct_bonus_percent' => 15, 'capping_multiplier' => 3],
         ];
         foreach ($packages as $pkg) {
-            Package::create($pkg);
+            Package::updateOrCreate(['name' => $pkg['name']], $pkg);
         }
 
         // Admin Account
