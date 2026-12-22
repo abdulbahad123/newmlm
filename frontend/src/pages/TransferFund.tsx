@@ -46,7 +46,7 @@ export const TransferFund: React.FC = () => {
           </div>
           <div className="text-right">
             <div className="text-[10px] text-slate-400">Fund Wallet</div>
-            <div className="text-sm font-bold text-emerald-400">₹{Number(user?.fund_wallet || 0).toLocaleString()}</div>
+            <div className="text-sm font-bold text-emerald-400">{Number(user?.fund_wallet || 0).toLocaleString()}</div>
           </div>
         </div>
 
@@ -66,7 +66,7 @@ export const TransferFund: React.FC = () => {
             />
           </div>
           <div>
-            <label className="block text-xs text-slate-400 mb-1">Transfer Amount (₹)</label>
+            <label className="block text-xs text-slate-400 mb-1">Transfer Amount (USDT)</label>
             <input
               type="number"
               required

@@ -29,7 +29,7 @@ export const HistoryPage: React.FC<{
       dataKey: 'deposits',
       columns: [
         { header: 'USDT', accessor: (r) => <span className="font-bold text-emerald-400">{Number(r.amount_usdt).toFixed(4)} USDT</span> },
-        { header: 'INR CREDIT', accessor: (r) => <span>₹{Number(r.amount_inr).toLocaleString()}</span> },
+        { header: 'USDT CREDIT', accessor: (r) => <span>{Number(r.amount_inr).toLocaleString()}</span> },
         { header: 'TX HASH', accessor: (r) => <code className="text-[11px] text-slate-300">{r.tx_hash?.slice(0, 18)}...</code> },
         { header: 'STATUS', accessor: (r) => statusBadge(r.status) },
         { header: 'DATE', accessor: (r) => <span className="text-xs text-slate-400">{new Date(r.created_at).toLocaleString()}</span> },
@@ -41,7 +41,7 @@ export const HistoryPage: React.FC<{
       dataKey: 'requests',
       columns: [
         { header: 'METHOD', accessor: (r) => <span>{r.payment_method} ({r.payment_type})</span> },
-        { header: 'AMOUNT', accessor: (r) => <span className="font-bold">₹{Number(r.amount_inr).toLocaleString()}</span> },
+        { header: 'AMOUNT', accessor: (r) => <span className="font-bold">{Number(r.amount_inr).toLocaleString()}</span> },
         { header: 'TX REF', accessor: (r) => <code className="text-xs">{r.tx_hash}</code> },
         { header: 'STATUS', accessor: (r) => statusBadge(r.status) },
         { header: 'DATE', accessor: (r) => <span className="text-xs text-slate-400">{new Date(r.created_at).toLocaleString()}</span> },
@@ -54,7 +54,7 @@ export const HistoryPage: React.FC<{
       columns: [
         { header: 'FROM', accessor: (r) => <span>{r.from_user?.username || r.from_user_id}</span> },
         { header: 'TO', accessor: (r) => <span>{r.to_user?.username || r.to_user_id}</span> },
-        { header: 'AMOUNT', accessor: (r) => <span className="font-bold text-indigo-300">₹{Number(r.amount).toLocaleString()}</span> },
+        { header: 'AMOUNT', accessor: (r) => <span className="font-bold text-indigo-300">{Number(r.amount).toLocaleString()}</span> },
         { header: 'REMARK', accessor: (r) => <span className="text-xs text-slate-300">{r.remark}</span> },
         { header: 'STATUS', accessor: (r) => statusBadge(r.status) },
         { header: 'DATE', accessor: (r) => <span className="text-xs text-slate-400">{new Date(r.created_at).toLocaleString()}</span> },
@@ -65,7 +65,7 @@ export const HistoryPage: React.FC<{
       endpoint: '/fund/convert-history',
       dataKey: 'converts',
       columns: [
-        { header: 'AMOUNT', accessor: (r) => <span className="font-bold text-emerald-400">₹{Number(r.amount).toLocaleString()}</span> },
+        { header: 'AMOUNT', accessor: (r) => <span className="font-bold text-emerald-400">{Number(r.amount).toLocaleString()}</span> },
         { header: 'REMARK', accessor: (r) => <span>{r.remark}</span> },
         { header: 'STATUS', accessor: (r) => statusBadge(r.status) },
         { header: 'DATE', accessor: (r) => <span className="text-xs text-slate-400">{new Date(r.created_at).toLocaleString()}</span> },
@@ -78,7 +78,7 @@ export const HistoryPage: React.FC<{
       columns: [
         { header: 'PACKAGE', accessor: (r) => <span className="font-semibold text-white">{r.package_name}</span> },
         { header: 'BENEFICIARY', accessor: (r) => <span>{r.beneficiary?.username} ({r.beneficiary?.uid})</span> },
-        { header: 'AMOUNT', accessor: (r) => <span className="font-bold text-indigo-300">₹{Number(r.amount).toLocaleString()}</span> },
+        { header: 'AMOUNT', accessor: (r) => <span className="font-bold text-indigo-300">{Number(r.amount).toLocaleString()}</span> },
         { header: 'DAILY ROI', accessor: (r) => <span>{r.daily_roi_percent}%</span> },
         { header: 'STATUS', accessor: (r) => statusBadge(r.status) },
         { header: 'DATE', accessor: (r) => <span className="text-xs text-slate-400">{new Date(r.created_at).toLocaleString()}</span> },
@@ -89,8 +89,8 @@ export const HistoryPage: React.FC<{
       endpoint: '/withdrawals',
       dataKey: 'withdrawals',
       columns: [
-        { header: 'AMOUNT', accessor: (r) => <span className="font-bold">₹{Number(r.amount_inr).toLocaleString()}</span> },
-        { header: 'FEE', accessor: (r) => <span className="text-rose-400">₹{Number(r.fee_inr).toFixed(2)}</span> },
+        { header: 'AMOUNT', accessor: (r) => <span className="font-bold">{Number(r.amount_inr).toLocaleString()}</span> },
+        { header: 'FEE', accessor: (r) => <span className="text-rose-400">{Number(r.fee_inr).toFixed(2)}</span> },
         { header: 'USDT SENT', accessor: (r) => <span className="font-bold text-emerald-400">{Number(r.amount_usdt).toFixed(4)} USDT</span> },
         { header: 'WALLET', accessor: (r) => <code className="text-[11px]">{r.destination_address?.slice(0, 12)}...</code> },
         { header: 'TX HASH', accessor: (r) => <code className="text-[11px] text-slate-400">{r.tx_hash ? `${r.tx_hash.slice(0, 14)}...` : 'Pending'}</code> },

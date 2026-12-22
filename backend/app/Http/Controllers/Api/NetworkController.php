@@ -150,12 +150,23 @@ class NetworkController extends Controller
             ];
         });
 
+        $pendingWithdrawals = (float) \App\Models\Withdrawal::where('user_id', $request->user()->id)
+            ->where('status', 'Pending')
+            ->sum('amount_usdt');
+
+        $thisMonthBusiness = (float) User::where('sponsor_id', $request->user()->id)
+            ->whereMonth('created_at', now()->month)
+            ->whereYear('created_at', now()->year)
+            ->sum('package_value');
+
         return response()->json([
             'legs' => [
                 'leg1' => $leg1,
                 'leg2' => $leg2,
                 'leg3_plus' => $leg3Plus,
                 'total_business' => $totalBusiness,
+                'this_month_business' => round($thisMonthBusiness, 2),
+                'pending_rewards' => round($pendingWithdrawals, 2),
                 'breakdown' => $legs,
             ],
             'ranks' => $evaluated,

@@ -28,7 +28,7 @@ export const IncomeDetailsPage: React.FC<{ type: 'roi' | 'direct' | 'bonanza' }>
           <div className="text-right">
             <div className="text-[10px] text-slate-400 uppercase">Total Earned</div>
             <div className="text-2xl font-extrabold text-emerald-400">
-              {Number(data.total).toFixed(2)} ₹
+              {Number(data.total).toFixed(2)} USDT
             </div>
           </div>
         </div>
@@ -37,7 +37,7 @@ export const IncomeDetailsPage: React.FC<{ type: 'roi' | 'direct' | 'bonanza' }>
           <DataTable
             data={data.logs}
             columns={[
-              { header: 'Amount', accessor: (r: any) => <span className="font-bold text-emerald-400">+{Number(r.amount).toFixed(2)} ₹</span> },
+              { header: 'Amount', accessor: (r: any) => <span className="font-bold text-emerald-400">+{Number(r.amount).toFixed(2)} USDT</span> },
               { header: 'Source', accessor: (r: any) => <span>{r.source_user?.username || 'System'}</span> },
               { header: 'Remark', accessor: (r: any) => <span>{r.remark}</span> },
               { header: 'Date', accessor: (r: any) => <span className="text-xs text-slate-400">{new Date(r.created_at).toLocaleString()}</span> },
@@ -198,7 +198,7 @@ export const GeneralIncomeReport: React.FC = () => {
                 </div>
                 <div className="text-xs font-semibold text-white">Stake Holder Reward</div>
                 <div className="text-2xl font-extrabold text-[#4f6ef7]">
-                  {Number(report.summary.roi_total).toFixed(2)} ₹
+                  {Number(report.summary.roi_total).toFixed(2)} USDT
                 </div>
               </div>
 
@@ -208,7 +208,7 @@ export const GeneralIncomeReport: React.FC = () => {
                 </div>
                 <div className="text-xs font-semibold text-white">Direct Income</div>
                 <div className="text-2xl font-extrabold text-[#4f6ef7]">
-                  {Number(report.summary.direct_total).toFixed(2)} ₹
+                  {Number(report.summary.direct_total).toFixed(2)} USDT
                 </div>
               </div>
 
@@ -218,7 +218,7 @@ export const GeneralIncomeReport: React.FC = () => {
                 </div>
                 <div className="text-xs font-semibold text-white">Tour Reward</div>
                 <div className="text-2xl font-extrabold text-[#4f6ef7]">
-                  {Number(report.summary.bonanza_total).toFixed(2)} ₹
+                  {Number(report.summary.bonanza_total).toFixed(2)} USDT
                 </div>
               </div>
             </div>
@@ -227,17 +227,17 @@ export const GeneralIncomeReport: React.FC = () => {
               <div>
                 <div className="text-xs text-slate-400">Total Income Summary (3 Sources)</div>
                 <div className="text-2xl font-extrabold text-emerald-400 mt-0.5">
-                  {Number(report.summary.grand_total).toFixed(2)} ₹
+                  {Number(report.summary.grand_total).toFixed(2)} USDT
                 </div>
               </div>
               <div className="flex gap-6 text-xs">
                 <div>
                   <div className="text-slate-400">Average Daily</div>
-                  <div className="font-bold text-white mt-0.5">{report.summary.average_daily} ₹</div>
+                  <div className="font-bold text-white mt-0.5">{report.summary.average_daily} USDT</div>
                 </div>
                 <div>
                   <div className="text-slate-400">This Month</div>
-                  <div className="font-bold text-[#4f6ef7] mt-0.5">{report.summary.this_month} ₹</div>
+                  <div className="font-bold text-[#4f6ef7] mt-0.5">{report.summary.this_month} USDT</div>
                 </div>
               </div>
             </div>
@@ -247,7 +247,7 @@ export const GeneralIncomeReport: React.FC = () => {
                 data={report.logs}
                 columns={[
                   { header: 'Type', accessor: (r: any) => <span className="uppercase text-xs font-bold text-[#4f6ef7]">{r.type}</span> },
-                  { header: 'Amount', accessor: (r: any) => <span className="font-bold text-emerald-400">+{Number(r.amount).toFixed(2)} ₹</span> },
+                  { header: 'Amount', accessor: (r: any) => <span className="font-bold text-emerald-400">+{Number(r.amount).toFixed(2)} USDT</span> },
                   { header: 'Remark', accessor: (r: any) => <span>{r.remark}</span> },
                   { header: 'Date', accessor: (r: any) => <span className="text-xs text-slate-400">{new Date(r.created_at).toLocaleString()}</span> },
                 ]}

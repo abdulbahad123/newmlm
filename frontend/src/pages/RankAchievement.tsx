@@ -121,12 +121,12 @@ export const RankAchievement: React.FC = () => {
             <div>
               <div className="text-xs text-slate-400">Total Team Business</div>
               <div className="text-2xl font-extrabold text-[#4f6ef7] mt-0.5">
-                ₹{Number(legs.total_business).toLocaleString()}
+                {Number(legs.total_business).toLocaleString()} USDT
               </div>
             </div>
             <div className="pt-3 border-t border-white/10 flex items-center justify-between text-xs">
               <span className="text-slate-400">This Month</span>
-              <span className="text-[#4f6ef7] font-semibold">+5.2%</span>
+              <span className="text-[#4f6ef7] font-semibold">+{Number(legs.this_month_business || 0).toLocaleString()} USDT</span>
             </div>
           </div>
 
@@ -141,7 +141,9 @@ export const RankAchievement: React.FC = () => {
             </div>
             <div>
               <div className="text-xs text-slate-400">Pending Rewards</div>
-              <div className="text-2xl font-extrabold text-amber-400 mt-0.5">₹0</div>
+              <div className="text-2xl font-extrabold text-amber-400 mt-0.5">
+                {Number(legs.pending_rewards || 0).toFixed(2)} USDT
+              </div>
             </div>
             <div className="pt-3 border-t border-white/10 flex items-center justify-between text-xs">
               <span className="text-slate-400">Processing</span>
@@ -166,7 +168,7 @@ export const RankAchievement: React.FC = () => {
             </div>
             <div className="pt-3 border-t border-white/10 flex items-center justify-between text-xs">
               <span className="text-slate-400">{nextRank?.name}</span>
-              <span className="text-emerald-400 font-semibold">Target ₹{Number(nextRank?.target || 0).toLocaleString()}</span>
+              <span className="text-emerald-400 font-semibold">Target {Number(nextRank?.target || 0).toLocaleString()} USDT</span>
             </div>
           </div>
         </div>
@@ -220,13 +222,13 @@ export const RankAchievement: React.FC = () => {
                     <div className="p-3 rounded-xl bg-white/[0.03] border border-white/5">
                       <div className="text-[11px] text-slate-400">Total Business</div>
                       <div className={`text-base font-extrabold mt-0.5 ${leg.textColor}`}>
-                        ₹{leg.business.toLocaleString()}
+                        {leg.business.toLocaleString()} USDT
                       </div>
                     </div>
                     <div className="p-3 rounded-xl bg-white/[0.03] border border-white/5">
                       <div className="text-[11px] text-slate-400">Available</div>
                       <div className="text-base font-extrabold text-emerald-400 mt-0.5">
-                        ₹{available.toLocaleString()}
+                        {available.toLocaleString()} USDT
                       </div>
                     </div>
                   </div>
@@ -242,11 +244,11 @@ export const RankAchievement: React.FC = () => {
                   </div>
 
                   <div className="pt-1 border-t border-white/10 space-y-1">
-                    <div className="text-xs font-semibold text-white">Required: ₹{leg.required.toLocaleString()}</div>
+                    <div className="text-xs font-semibold text-white">Required: {leg.required.toLocaleString()} USDT</div>
                     {remaining > 0 ? (
                       <div className="flex items-center gap-1.5 text-[11px] text-rose-400">
                         <AlertCircle className="w-3.5 h-3.5" />
-                        <span>Need ₹{remaining.toLocaleString()} more</span>
+                        <span>Need {remaining.toLocaleString()} USDT more</span>
                       </div>
                     ) : (
                       <div className="flex items-center gap-1.5 text-[11px] text-emerald-400">

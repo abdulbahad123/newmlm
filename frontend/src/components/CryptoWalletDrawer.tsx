@@ -113,7 +113,7 @@ export const CryptoWalletDrawer: React.FC<Props> = ({ open, onClose, onWalletUpd
           <ShieldCheck className="w-4 h-4 text-indigo-400 shrink-0 mt-0.5" />
           <span>
             Web3 Crypto Testnet Sandbox. Mint free Test USDT &amp; Test BNB to test real-time BEP20 deposits and
-            crypto withdrawals without spending real funds. (1 USDT = ₹{usdtRate})
+            crypto withdrawals without spending real funds. (1 USDT = {usdtRate} USDT)
           </span>
         </div>
 

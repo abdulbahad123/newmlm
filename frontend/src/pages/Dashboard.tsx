@@ -105,7 +105,7 @@ export const Dashboard: React.FC = () => {
 
               <div className="px-5 py-3.5 rounded-2xl bg-white/[0.04] border border-white/10 text-center">
                 <div className="text-2xl font-extrabold text-white">
-                  ₹{Number(user.package_value).toLocaleString()}
+                  {Number(user.package_value).toLocaleString()} USDT
                 </div>
                 <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mt-0.5">
                   PACKAGE VALUE
@@ -273,25 +273,25 @@ export const Dashboard: React.FC = () => {
             {
               label: 'Stake Holder Reward',
               value: kpis.roi_income,
-              sub: `Today +₹${Number(kpis.today_roi).toFixed(2)}`,
+              sub: `Today +${Number(kpis.today_roi).toFixed(2)} USDT`,
               icon: <Sparkles className="w-5 h-5 text-[#4f6ef7]" />,
             },
             {
               label: 'Direct Income',
               value: kpis.direct_income,
-              sub: `Today +₹${Number(kpis.today_direct).toFixed(2)}`,
+              sub: `Today +${Number(kpis.today_direct).toFixed(2)} USDT`,
               icon: <Users className="w-5 h-5 text-emerald-400" />,
             },
             {
               label: 'Tour Reward',
               value: kpis.tour_reward,
-              sub: `Today +₹${Number(kpis.today_bonanza).toFixed(2)}`,
+              sub: `Today +${Number(kpis.today_bonanza).toFixed(2)} USDT`,
               icon: <Award className="w-5 h-5 text-amber-400" />,
             },
             {
               label: 'Total Revenue',
               value: kpis.total_revenue,
-              sub: 'Performance 100%',
+              sub: `Cap Used ${capping.percent}%`,
               icon: <TrendingUp className="w-5 h-5 text-sky-400" />,
             },
           ].map((kpi) => (
@@ -299,7 +299,7 @@ export const Dashboard: React.FC = () => {
               <div>
                 <div className="text-sm text-slate-300 font-medium">{kpi.label}</div>
                 <div className="text-2xl sm:text-3xl font-extrabold text-white mt-1.5">
-                  ₹{Number(kpi.value).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  {Number(kpi.value).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} <span className="text-base font-bold text-[#4f6ef7]">USDT</span>
                 </div>
                 <div className="text-xs text-emerald-400 mt-1.5 font-semibold">{kpi.sub}</div>
               </div>
@@ -314,7 +314,7 @@ export const Dashboard: React.FC = () => {
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-base font-bold text-white">Digital Wallets</h3>
-                <p className="text-xs text-slate-400 mt-0.5">2 Active • Total: ₹{totalWallets.toLocaleString()}</p>
+                <p className="text-xs text-slate-400 mt-0.5">2 Active • Total: {totalWallets.toLocaleString()} USDT</p>
               </div>
               <Wallet className="w-5 h-5 text-[#4f6ef7]" />
             </div>
@@ -331,10 +331,13 @@ export const Dashboard: React.FC = () => {
                   </Link>
                 </div>
                 <div className="text-2xl font-extrabold text-white">
-                  ₹{Number(user.main_wallet).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                  {Number(user.main_wallet).toLocaleString(undefined, { minimumFractionDigits: 2 })} USDT
                 </div>
                 <div className="w-full h-2 rounded-full bg-white/10 overflow-hidden">
-                  <div className="h-full bg-[#3b66f5] rounded-full" style={{ width: '35%' }} />
+                  <div
+                    className="h-full bg-[#3b66f5] rounded-full transition-all"
+                    style={{ width: `${totalWallets > 0 ? Math.min(100, (Number(user.main_wallet) / totalWallets) * 100) : 0}%` }}
+                  />
                 </div>
               </div>
 
@@ -349,10 +352,13 @@ export const Dashboard: React.FC = () => {
                   </Link>
                 </div>
                 <div className="text-2xl font-extrabold text-emerald-400">
-                  ₹{Number(user.fund_wallet).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                  {Number(user.fund_wallet).toLocaleString(undefined, { minimumFractionDigits: 2 })} USDT
                 </div>
                 <div className="w-full h-2 rounded-full bg-white/10 overflow-hidden">
-                  <div className="h-full bg-emerald-500 rounded-full" style={{ width: '100%' }} />
+                  <div
+                    className="h-full bg-emerald-500 rounded-full transition-all"
+                    style={{ width: `${totalWallets > 0 ? Math.min(100, (Number(user.fund_wallet) / totalWallets) * 100) : 0}%` }}
+                  />
                 </div>
               </div>
             </div>
@@ -388,7 +394,7 @@ export const Dashboard: React.FC = () => {
             <div className="p-4 rounded-2xl bg-blue-500/10 border border-blue-500/25 flex items-center justify-between">
               <span className="text-sm text-blue-200 font-medium">Team Business</span>
               <span className="text-lg font-extrabold text-white">
-                ₹{Number(network.team_business).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                {Number(network.team_business).toLocaleString(undefined, { minimumFractionDigits: 2 })} USDT
               </span>
             </div>
           </div>
@@ -416,15 +422,15 @@ export const Dashboard: React.FC = () => {
             <div className="space-y-2 text-sm">
               <div className="flex justify-between">
                 <span className="text-slate-400">Limit:</span>
-                <span className="font-bold text-white">₹{Number(capping.limit).toLocaleString()}</span>
+                <span className="font-bold text-white">{Number(capping.limit).toLocaleString()} USDT</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-400">Earned:</span>
-                <span className="font-bold text-emerald-400">₹{Number(capping.earned).toLocaleString()}</span>
+                <span className="font-bold text-emerald-400">{Number(capping.earned).toLocaleString()} USDT</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-400">Balance:</span>
-                <span className="font-bold text-[#4f6ef7]">₹{Number(capping.balance).toLocaleString()}</span>
+                <span className="font-bold text-[#4f6ef7]">{Number(capping.balance).toLocaleString()} USDT</span>
               </div>
             </div>
 
@@ -503,7 +509,7 @@ export const Dashboard: React.FC = () => {
                             {isRoot ? 'YOU' : `L${node.level} • ${node.uid}`}
                           </div>
                           <div className="text-xs font-extrabold text-emerald-400 mt-1">
-                            ₹{Number(node.package_value).toLocaleString()}
+                            {Number(node.package_value).toLocaleString()} USDT
                           </div>
                           {hasChildren && (
                             <div className="text-[10px] text-blue-300 mt-0.5">
@@ -553,7 +559,7 @@ export const Dashboard: React.FC = () => {
               {
                 header: 'AMOUNT',
                 accessor: (row: any) => (
-                  <span className="font-bold text-emerald-400 text-sm">+₹{Number(row.amount).toFixed(2)}</span>
+                  <span className="font-bold text-emerald-400 text-sm">+{Number(row.amount).toFixed(2)} USDT</span>
                 ),
                 searchValue: (row: any) => String(row.amount),
               },

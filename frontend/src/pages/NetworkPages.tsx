@@ -216,8 +216,8 @@ export const NetworkPage: React.FC<{ mode: 'direct' | 'team' }> = ({ mode }) => 
                     </span>
                   ),
                 },
-                { header: 'Package', accessor: (r: any) => <span className="font-semibold">₹{Number(r.package_value).toLocaleString()}</span> },
-                { header: 'Team Business', accessor: (r: any) => <span className="text-emerald-400 font-semibold">₹{Number(r.team_business || 0).toLocaleString()}</span> },
+                { header: 'Package', accessor: (r: any) => <span className="font-semibold">{Number(r.package_value).toLocaleString()}</span> },
+                { header: 'Team Business', accessor: (r: any) => <span className="text-emerald-400 font-semibold">{Number(r.team_business || 0).toLocaleString()}</span> },
               ]}
             />
           )}

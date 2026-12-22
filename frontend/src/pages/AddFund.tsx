@@ -153,7 +153,7 @@ export const AddFund: React.FC = () => {
       const { data } = await api.get(`/crypto/gateway/status/${gatewayPayment.payment_id}`);
       if (data.deposit?.status === 'Completed') {
         setResult({
-          message: `Payment Confirmed! ₹${data.deposit.amount_inr} credited to Fund Wallet.`,
+          message: `Payment Confirmed! USDT${data.deposit.amount_inr} credited to Fund Wallet.`,
           tx_hash: String(gatewayPayment.payment_id),
         });
         setGatewayPayment(null);
@@ -244,8 +244,8 @@ export const AddFund: React.FC = () => {
                   className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-base font-bold text-white focus:outline-none focus:border-blue-500"
                 />
                 <div className="flex justify-between text-xs text-slate-400">
-                  <span>Conversion Rate: 1 USDT = ₹{usdtRate}</span>
-                  <span className="text-[#4f6ef7] font-semibold">You Receive: ₹{inrPreview} in Fund Wallet</span>
+                  <span>Conversion Rate: 1 USDT = {usdtRate} USDT</span>
+                  <span className="text-[#4f6ef7] font-semibold">You Receive: {inrPreview} in Fund Wallet</span>
                 </div>
               </div>
 
@@ -338,7 +338,7 @@ export const AddFund: React.FC = () => {
               ['Network', 'BNB Smart Chain (BEP20)'],
               ['Token', 'Tether USD (USDT)'],
               ['Gas Fee', '~ $0.01 - $0.05 (BNB)'],
-              ['Credit Destination', 'Fund Wallet (INR Equivalent)'],
+              ['Credit Destination', 'Fund Wallet (USDT)'],
             ].map(([k, v]) => (
               <div key={k} className="flex justify-between p-3 rounded-xl bg-white/[0.03] border border-white/5">
                 <span className="text-slate-400">{k}</span>
@@ -383,7 +383,7 @@ export const AddFund: React.FC = () => {
               </div>
               <div className="flex justify-between pt-2 border-t border-white/10">
                 <span className="text-slate-400">Fund Wallet Credit</span>
-                <span className="font-bold text-emerald-400">₹{inrPreview}</span>
+                <span className="font-bold text-emerald-400">{inrPreview}</span>
               </div>
             </div>
 

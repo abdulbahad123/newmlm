@@ -22,7 +22,7 @@ class DatabaseSeeder extends Seeder
     {
         // System Settings
         $settings = [
-            'usdt_rate' => '85',
+            'usdt_rate' => '1',
             'withdrawal_fee_percent' => '5',
             'min_withdrawal_inr' => '10',
             'sandbox_auto_settle' => '1',

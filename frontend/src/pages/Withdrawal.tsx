@@ -64,12 +64,12 @@ export const Withdrawal: React.FC = () => {
           <div className="glass-card rounded-2xl p-5">
             <div className="text-[11px] font-semibold uppercase text-slate-400">AVAILABLE BALANCE</div>
             <div className="text-2xl font-extrabold text-emerald-400 mt-1">
-              ₹{Number(user?.main_wallet || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+              {Number(user?.main_wallet || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
             </div>
           </div>
           <div className="glass-card rounded-2xl p-5">
             <div className="text-[11px] font-semibold uppercase text-slate-400">MINIMUM WITHDRAWAL</div>
-            <div className="text-2xl font-extrabold text-white mt-1">₹{Number(minWithdraw).toFixed(2)}</div>
+            <div className="text-2xl font-extrabold text-white mt-1">{Number(minWithdraw).toFixed(2)}</div>
           </div>
           <div className="glass-card rounded-2xl p-5">
             <div className="text-[11px] font-semibold uppercase text-slate-400">PROCESSING FEE</div>
@@ -100,7 +100,7 @@ export const Withdrawal: React.FC = () => {
               <label className="block text-xs text-slate-400 mb-1">Source Wallet</label>
               <input
                 readOnly
-                value={`Main Wallet (₹${Number(user?.main_wallet || 0).toFixed(2)})`}
+                value={`Main Wallet (${Number(user?.main_wallet || 0).toFixed(2)})`}
                 className="w-full bg-white/[0.03] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-slate-300"
               />
             </div>
@@ -136,7 +136,7 @@ export const Withdrawal: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs text-slate-400 mb-1">Withdrawal Amount (₹)</label>
+              <label className="block text-xs text-slate-400 mb-1">Withdrawal Amount (USDT)</label>
               <input
                 type="number"
                 required
@@ -151,14 +151,14 @@ export const Withdrawal: React.FC = () => {
             <div className="p-4 rounded-xl bg-black/40 border border-white/10 space-y-1.5 text-xs">
               <div className="flex justify-between">
                 <span className="text-slate-400">Fee Deducted ({feePercent}%)</span>
-                <span className="text-rose-400">-₹{feeInr.toFixed(2)}</span>
+                <span className="text-rose-400">-{feeInr.toFixed(2)}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-400">You&apos;ll Receive (INR)</span>
-                <span className="font-bold text-white">₹{netInr.toFixed(2)}</span>
+                <span className="font-bold text-white">{netInr.toFixed(2)}</span>
               </div>
               <div className="flex justify-between pt-1.5 border-t border-white/10">
-                <span className="text-slate-400">Crypto Payout (1 USDT = ₹{usdtRate})</span>
+                <span className="text-slate-400">Crypto Payout (1 USDT = {usdtRate} USDT)</span>
                 <span className="font-extrabold text-emerald-400">{netUsdt.toFixed(4)} USDT</span>
               </div>
             </div>
@@ -185,7 +185,7 @@ export const Withdrawal: React.FC = () => {
           <div className="lg:col-span-5 glass-card rounded-2xl p-6 space-y-3">
             <h3 className="text-sm font-bold text-white">Withdrawal Guidelines</h3>
             <ul className="space-y-2 text-xs text-slate-300 list-disc list-inside">
-              <li>Minimum withdrawal is ₹{minWithdraw}.</li>
+              <li>Minimum withdrawal is {minWithdraw}.</li>
               <li>A {feePercent}% network &amp; processing fee applies to all payouts.</li>
               <li>Payouts are sent in <strong>USDT (BEP20)</strong> to your specified `0x...` address.</li>
               <li>In Sandbox Test Mode, payouts settle immediately and credit your Test Crypto Wallet USDT balance.</li>

@@ -39,11 +39,11 @@ export const ConvertFund: React.FC = () => {
         <div className="grid grid-cols-2 gap-3">
           <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/10">
             <div className="text-[11px] text-slate-400">Fund Wallet</div>
-            <div className="text-base font-bold text-emerald-400">₹{Number(user?.fund_wallet || 0).toLocaleString()}</div>
+            <div className="text-base font-bold text-emerald-400">{Number(user?.fund_wallet || 0).toLocaleString()}</div>
           </div>
           <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/10">
             <div className="text-[11px] text-slate-400">Main Wallet</div>
-            <div className="text-base font-bold text-indigo-400">₹{Number(user?.main_wallet || 0).toLocaleString()}</div>
+            <div className="text-base font-bold text-indigo-400">{Number(user?.main_wallet || 0).toLocaleString()}</div>
           </div>
         </div>
 
@@ -52,7 +52,7 @@ export const ConvertFund: React.FC = () => {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs text-slate-400 mb-1">Amount to Convert (₹)</label>
+            <label className="block text-xs text-slate-400 mb-1">Amount to Convert (USDT)</label>
             <input
               type="number"
               required

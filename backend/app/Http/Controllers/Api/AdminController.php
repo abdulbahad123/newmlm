@@ -183,18 +183,41 @@ class AdminController extends Controller
         return response()->json(['message' => "Withdrawal {$withdrawal->status}.", 'withdrawal' => $withdrawal]);
     }
 
-    public function triggerRoiDistribution()
+    public function triggerRoiDistribution(Request $request)
     {
+        $validated = $request->validate([
+            'payout_date' => ['nullable', 'date'],
+        ]);
+
+        $targetDate = !empty($validated['payout_date'])
+            ? \Carbon\Carbon::parse($validated['payout_date'])->setTime(12, 0, 0)
+            : now();
+        $dateStr = $targetDate->toDateString();
+
         $count = 0;
+        $skipped = 0;
         $totalDistributed = 0.0;
 
-        DB::transaction(function () use (&$count, &$totalDistributed) {
+        DB::transaction(function () use (&$count, &$skipped, &$totalDistributed, $targetDate, $dateStr) {
             $investments = Investment::where('status', 'Active')->get();
             foreach ($investments as $inv) {
                 $user = User::where('id', $inv->beneficiary_id)->lockForUpdate()->first();
                 if (!$user || $user->status !== 'Active') {
                     continue;
                 }
+
+                $remark = "Daily Stake Holder Reward ({$inv->package_name} {$inv->amount} USDT) [{$dateStr}]";
+                $alreadyCredited = IncomeLog::where('user_id', $user->id)
+                    ->where('type', 'roi')
+                    ->whereDate('created_at', $dateStr)
+                    ->where('remark', 'like', "%({$inv->package_name}%")
+                    ->exists();
+
+                if ($alreadyCredited) {
+                    $skipped++;
+                    continue;
+                }
+
                 $rawRoi = round((float) $inv->amount * ((float) $inv->daily_roi_percent / 100), 2);
                 $remainingCap = max(0, (float) $user->capping_limit - (float) $user->capping_earned);
                 $credited = min($rawRoi, $remainingCap);
@@ -204,12 +227,15 @@ class AdminController extends Controller
                     $user->increment('main_wallet', $credited);
                     $user->increment('capping_earned', $credited);
 
-                    IncomeLog::create([
+                    $log = new IncomeLog([
                         'user_id' => $user->id,
                         'type' => 'roi',
                         'amount' => $credited,
-                        'remark' => "Daily Stake Holder Reward ({$inv->package_name} ₹{$inv->amount})",
+                        'remark' => $remark,
                     ]);
+                    $log->created_at = $targetDate;
+                    $log->updated_at = $targetDate;
+                    $log->save();
 
                     $count++;
                     $totalDistributed += $credited;
@@ -218,7 +244,7 @@ class AdminController extends Controller
         });
 
         return response()->json([
-            'message' => "ROI Distributed to {$count} active investments (Total ₹" . round($totalDistributed, 2) . ").",
+            'message' => "ROI Distributed for {$dateStr}: {$count} credited (Total " . round($totalDistributed, 2) . " USDT), {$skipped} already credited for this date.",
         ]);
     }
 

@@ -6,6 +6,7 @@ import { DataTable } from '../components/DataTable';
 
 export const AdminOverview: React.FC = () => {
   const [stats, setStats] = useState<any>(null);
+  const [payoutDate, setPayoutDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [msg, setMsg] = useState<string | null>(null);
 
   const load = () => api.get('/admin/overview').then((res) => setStats(res.data.stats));
@@ -14,7 +15,7 @@ export const AdminOverview: React.FC = () => {
   }, []);
 
   const triggerRoi = async () => {
-    const { data } = await api.post('/admin/roi/distribute');
+    const { data } = await api.post('/admin/roi/distribute', { payout_date: payoutDate });
     setMsg(data.message);
     load();
   };
@@ -29,15 +30,24 @@ export const AdminOverview: React.FC = () => {
             </div>
             <div>
               <h2 className="text-base font-bold text-white">Platform Control Center</h2>
-              <p className="text-xs text-slate-400">Manage users, crypto deposits, payouts, and daily ROI batches</p>
+              <p className="text-xs text-slate-400">Manage users, USDT deposits, payouts, and date-wise ROI testing</p>
             </div>
           </div>
-          <button
-            onClick={triggerRoi}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-lg shadow-emerald-600/20"
-          >
-            <Play className="w-4 h-4" /> Run Daily ROI Distribution
-          </button>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <input
+              type="date"
+              value={payoutDate}
+              onChange={(e) => setPayoutDate(e.target.value)}
+              className="bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"
+              title="Select Payout Date to test date-wise ROI"
+            />
+            <button
+              onClick={triggerRoi}
+              className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-lg shadow-emerald-600/20"
+            >
+              <Play className="w-4 h-4" /> Run Daily ROI ({payoutDate})
+            </button>
+          </div>
         </div>
 
         {msg && <div className="p-3.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs">{msg}</div>}
@@ -47,10 +57,10 @@ export const AdminOverview: React.FC = () => {
             {[
               ['Total Users', stats.total_users],
               ['Active Users', stats.active_users],
-              ['Total Deposits', `₹${Number(stats.total_deposits_inr).toLocaleString()}`],
+              ['Total Deposits', `${Number(stats.total_deposits_inr).toLocaleString()} USDT`],
               ['Pending Deposits', stats.pending_deposits],
-              ['Total Investments', `₹${Number(stats.total_investments_inr).toLocaleString()}`],
-              ['Total Withdrawals', `₹${Number(stats.total_withdrawals_inr).toLocaleString()}`],
+              ['Total Investments', `${Number(stats.total_investments_inr).toLocaleString()} USDT`],
+              ['Total Withdrawals', `${Number(stats.total_withdrawals_inr).toLocaleString()} USDT`],
               ['Pending Withdrawals', stats.pending_withdrawals],
               ['Open Tickets', stats.open_tickets],
             ].map(([k, v]) => (
@@ -113,8 +123,8 @@ export const AdminUsers: React.FC = () => {
                   </div>
                 ),
               },
-              { header: 'MAIN WALLET', accessor: (u: any) => <span className="text-indigo-300 font-bold">₹{Number(u.main_wallet).toLocaleString()}</span> },
-              { header: 'FUND WALLET', accessor: (u: any) => <span className="text-emerald-400 font-bold">₹{Number(u.fund_wallet).toLocaleString()}</span> },
+              { header: 'MAIN WALLET', accessor: (u: any) => <span className="text-indigo-300 font-bold">{Number(u.main_wallet).toLocaleString()} USDT</span> },
+              { header: 'FUND WALLET', accessor: (u: any) => <span className="text-emerald-400 font-bold">{Number(u.fund_wallet).toLocaleString()} USDT</span> },
               {
                 header: 'STATUS',
                 accessor: (u: any) => (
@@ -209,7 +219,7 @@ export const AdminDeposits: React.FC = () => {
           columns={[
             { header: 'USER', accessor: (d: any) => <span>{d.user?.username} ({d.user?.uid})</span> },
             { header: 'TYPE', accessor: (d: any) => <span className="text-xs uppercase">{d.type}</span> },
-            { header: 'AMOUNT', accessor: (d: any) => <span className="font-bold">₹{Number(d.amount_inr).toLocaleString()}</span> },
+            { header: 'AMOUNT', accessor: (d: any) => <span className="font-bold">{Number(d.amount_inr).toLocaleString()} USDT</span> },
             { header: 'TX HASH', accessor: (d: any) => <code className="text-[11px]">{d.tx_hash?.slice(0, 18)}...</code> },
             { header: 'STATUS', accessor: (d: any) => <span className="text-xs font-bold">{d.status}</span> },
             {
@@ -254,7 +264,7 @@ export const AdminWithdrawals: React.FC = () => {
           data={rows}
           columns={[
             { header: 'USER', accessor: (w: any) => <span>{w.user?.username} ({w.user?.uid})</span> },
-            { header: 'AMOUNT', accessor: (w: any) => <span className="font-bold">₹{Number(w.amount_inr).toLocaleString()}</span> },
+            { header: 'AMOUNT', accessor: (w: any) => <span className="font-bold">{Number(w.amount_inr).toLocaleString()} USDT</span> },
             { header: 'USDT', accessor: (w: any) => <span className="text-emerald-400 font-bold">{Number(w.amount_usdt).toFixed(4)}</span> },
             { header: 'WALLET', accessor: (w: any) => <code className="text-[11px]">{w.destination_address?.slice(0, 14)}...</code> },
             { header: 'STATUS', accessor: (w: any) => <span className="text-xs font-bold">{w.status}</span> },
@@ -451,10 +461,10 @@ export const AdminSettings: React.FC = () => {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs text-slate-400 mb-1">USDT to INR Rate (₹)</label>
+            <label className="block text-xs text-slate-400 mb-1">USDT Conversion Rate</label>
             <input
               type="number"
-              value={form.usdt_rate || '85'}
+              value={form.usdt_rate || '1'}
               onChange={(e) => setForm({ ...form, usdt_rate: e.target.value })}
               className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-sm text-white"
             />
@@ -469,7 +479,7 @@ export const AdminSettings: React.FC = () => {
             />
           </div>
           <div>
-            <label className="block text-xs text-slate-400 mb-1">Min Withdrawal (₹)</label>
+            <label className="block text-xs text-slate-400 mb-1">Min Withdrawal (USDT)</label>
             <input
               type="number"
               value={form.min_withdrawal_inr || '10'}
