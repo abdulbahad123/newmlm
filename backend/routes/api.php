@@ -89,6 +89,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/roi/distribute', [AdminController::class, 'triggerRoiDistribution']);
         Route::get('/tickets', [AdminController::class, 'tickets']);
         Route::post('/tickets/{id}/reply', [AdminController::class, 'replyTicket']);
+        Route::patch('/tickets/{id}/status', [AdminController::class, 'updateTicketStatus']);
         Route::get('/settings', [AdminController::class, 'settings']);
         Route::put('/settings', [AdminController::class, 'updateSettings']);
     });

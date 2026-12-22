@@ -251,6 +251,18 @@ class AdminController extends Controller
         return response()->json(['message' => 'Admin reply sent.', 'ticket_message' => $msg]);
     }
 
+    public function updateTicketStatus(Request $request, int $id)
+    {
+        $validated = $request->validate([
+            'status' => ['required', 'in:Open,Pending,Waiting,Closed'],
+        ]);
+
+        $ticket = SupportTicket::findOrFail($id);
+        $ticket->update(['status' => $validated['status']]);
+
+        return response()->json(['message' => 'Ticket status updated.', 'ticket' => $ticket]);
+    }
+
     public function settings()
     {
         return response()->json([

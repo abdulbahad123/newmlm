@@ -283,67 +283,132 @@ export const AdminWithdrawals: React.FC = () => {
 
 export const AdminTickets: React.FC = () => {
   const [tickets, setTickets] = useState<any[]>([]);
-  const [replyId, setReplyId] = useState<number | null>(null);
+  const [activeTicket, setActiveTicket] = useState<any>(null);
   const [replyMsg, setReplyMsg] = useState('');
+  const [replyStatus, setReplyStatus] = useState('Pending');
+  const [msg, setMsg] = useState<string | null>(null);
 
   const load = () => api.get('/admin/tickets').then((res) => setTickets(res.data.tickets || []));
   useEffect(() => {
     load();
   }, []);
 
+  const changeTicketStatus = async (id: number, status: string) => {
+    await api.patch(`/admin/tickets/${id}/status`, { status });
+    setMsg(`Ticket status updated to ${status}`);
+    load();
+  };
+
   const sendReply = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!replyId || !replyMsg.trim()) return;
-    await api.post(`/admin/tickets/${replyId}/reply`, { message: replyMsg, status: 'Pending' });
+    if (!activeTicket || !replyMsg.trim()) return;
+    await api.post(`/admin/tickets/${activeTicket.id}/reply`, { message: replyMsg, status: replyStatus });
     setReplyMsg('');
-    setReplyId(null);
+    setActiveTicket(null);
+    setMsg('Reply sent.');
     load();
   };
 
   return (
     <Layout title="Admin: Support Tickets">
-      <div className="glass-card rounded-2xl p-5">
-        <DataTable
-          data={tickets}
-          columns={[
-            { header: 'TICKET #', accessor: (t: any) => <span className="font-mono text-xs">{t.ticket_number}</span> },
-            { header: 'USER', accessor: (t: any) => <span>{t.user?.username}</span> },
-            { header: 'SUBJECT', accessor: (t: any) => <span>{t.subject}</span> },
-            { header: 'STATUS', accessor: (t: any) => <span className="text-xs font-bold">{t.status}</span> },
-            {
-              header: 'ACTION',
-              accessor: (t: any) => (
-                <button
-                  onClick={() => setReplyId(t.id)}
-                  className="px-2.5 py-1 rounded-lg bg-indigo-600/20 text-indigo-300 text-xs font-semibold"
-                >
-                  Reply
-                </button>
-              ),
-            },
-          ]}
-        />
+      <div className="space-y-4">
+        {msg && <div className="p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs">{msg}</div>}
+        <div className="glass-card rounded-2xl p-5">
+          <DataTable
+            data={tickets}
+            columns={[
+              { header: 'TICKET #', accessor: (t: any) => <span className="font-mono text-xs">{t.ticket_number}</span> },
+              { header: 'USER', accessor: (t: any) => <span>{t.user?.username}</span> },
+              { header: 'SUBJECT', accessor: (t: any) => <span>{t.subject}</span> },
+              {
+                header: 'STATUS',
+                accessor: (t: any) => (
+                  <select
+                    value={t.status}
+                    onChange={(e) => changeTicketStatus(t.id, e.target.value)}
+                    className="bg-white/5 border border-white/15 rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none focus:border-blue-500"
+                  >
+                    <option value="Open" className="bg-slate-900">Open</option>
+                    <option value="Pending" className="bg-slate-900">Pending</option>
+                    <option value="Waiting" className="bg-slate-900">Waiting</option>
+                    <option value="Closed" className="bg-slate-900">Closed</option>
+                  </select>
+                ),
+              },
+              {
+                header: 'ACTION',
+                accessor: (t: any) => (
+                  <button
+                    onClick={() => {
+                      setActiveTicket(t);
+                      setReplyStatus(t.status || 'Pending');
+                    }}
+                    className="px-3 py-1 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/40 text-indigo-300 text-xs font-semibold"
+                  >
+                    Reply
+                  </button>
+                ),
+              },
+            ]}
+          />
+        </div>
       </div>
 
-      {replyId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
-          <form onSubmit={sendReply} className="glass-card rounded-2xl p-6 max-w-md w-full space-y-4">
-            <div className="flex justify-between">
-              <h3 className="text-sm font-bold text-white">Send Admin Reply</h3>
-              <button type="button" onClick={() => setReplyId(null)} className="text-slate-400">
+      {activeTicket && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+          <form onSubmit={sendReply} className="glass-card rounded-2xl p-6 max-w-lg w-full space-y-4">
+            <div className="flex justify-between items-center">
+              <div>
+                <h3 className="text-sm font-bold text-white">{activeTicket.ticket_number} • {activeTicket.subject}</h3>
+                <p className="text-xs text-slate-400">From: {activeTicket.user?.username}</p>
+              </div>
+              <button type="button" onClick={() => setActiveTicket(null)} className="text-slate-400 hover:text-white">
                 <X className="w-4 h-4" />
               </button>
             </div>
+
+            <div className="max-h-52 overflow-y-auto space-y-2 p-3 rounded-xl bg-black/40 border border-white/10">
+              {activeTicket.messages?.map((m: any) => (
+                <div
+                  key={m.id}
+                  className={`p-2.5 rounded-xl text-xs ${
+                    m.sender_role === 'admin'
+                      ? 'bg-blue-600/20 border border-blue-500/30 ml-6'
+                      : 'bg-white/5 border border-white/10 mr-6'
+                  }`}
+                >
+                  <div className="text-[10px] font-bold uppercase text-slate-400 mb-0.5">
+                    {m.sender_role === 'admin' ? 'Admin' : activeTicket.user?.username}
+                  </div>
+                  <div className="text-slate-200">{m.message}</div>
+                </div>
+              ))}
+            </div>
+
+            <div>
+              <label className="block text-xs text-slate-400 mb-1">Set Status After Reply</label>
+              <select
+                value={replyStatus}
+                onChange={(e) => setReplyStatus(e.target.value)}
+                className="w-full bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"
+              >
+                <option value="Open" className="bg-slate-900">Open</option>
+                <option value="Pending" className="bg-slate-900">Pending</option>
+                <option value="Waiting" className="bg-slate-900">Waiting</option>
+                <option value="Closed" className="bg-slate-900">Closed</option>
+              </select>
+            </div>
+
             <textarea
-              rows={4}
+              rows={3}
               required
               value={replyMsg}
               onChange={(e) => setReplyMsg(e.target.value)}
               placeholder="Write your reply..."
-              className="w-full bg-white/5 border border-white/10 rounded-xl p-3 text-xs text-white"
+              className="w-full bg-white/5 border border-white/15 rounded-xl p-3 text-xs text-white"
             />
-            <button type="submit" className="w-full py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">
-              Send Reply
+            <button type="submit" className="btn-electric w-full py-2.5 rounded-xl text-white text-xs font-bold">
+              Send Reply &amp; Update Status
             </button>
           </form>
         </div>
