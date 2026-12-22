@@ -1,0 +1,151 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Models\CryptoWallet;
+use App\Models\Deposit;
+use App\Models\SystemSetting;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+class CryptoSandboxController extends Controller
+{
+    public function wallets(Request $request)
+    {
+        $wallets = CryptoWallet::where('user_id', $request->user()->id)
+            ->orderByDesc('is_connected')
+            ->orderByDesc('id')
+            ->get();
+
+        return response()->json([
+            'wallets' => $wallets,
+            'usdt_rate' => (float) SystemSetting::getValue('usdt_rate', '85'),
+        ]);
+    }
+
+    public function createWallet(Request $request)
+    {
+        $validated = $request->validate([
+            'label' => ['nullable', 'string', 'max:80'],
+        ]);
+
+        $wallet = DB::transaction(function () use ($request, $validated) {
+            CryptoWallet::where('user_id', $request->user()->id)->update(['is_connected' => false]);
+            $address = '0x' . bin2hex(random_bytes(20));
+
+            $wallet = CryptoWallet::create([
+                'user_id' => $request->user()->id,
+                'label' => $validated['label'] ?? 'Sandbox Wallet #' . random_int(100, 999),
+                'address' => $address,
+                'network' => 'BNB Smart Chain (BEP20)',
+                'usdt_balance' => 2500.000000,
+                'bnb_balance' => 1.500000,
+                'is_connected' => true,
+                'is_sandbox' => true,
+            ]);
+
+            $request->user()->update(['wallet_address' => $address]);
+            return $wallet;
+        });
+
+        return response()->json(['message' => 'Test wallet created & connected.', 'wallet' => $wallet], 201);
+    }
+
+    public function connectWallet(Request $request)
+    {
+        $validated = $request->validate([
+            'wallet_id' => ['required', 'integer'],
+        ]);
+
+        $wallet = CryptoWallet::where('user_id', $request->user()->id)
+            ->where('id', $validated['wallet_id'])
+            ->firstOrFail();
+
+        DB::transaction(function () use ($request, $wallet) {
+            CryptoWallet::where('user_id', $request->user()->id)->update(['is_connected' => false]);
+            $wallet->update(['is_connected' => true]);
+            $request->user()->update(['wallet_address' => $wallet->address]);
+        });
+
+        return response()->json(['message' => 'Wallet connected.', 'wallet' => $wallet->fresh()]);
+    }
+
+    public function faucet(Request $request)
+    {
+        $validated = $request->validate([
+            'wallet_id' => ['required', 'integer'],
+        ]);
+
+        $wallet = CryptoWallet::where('user_id', $request->user()->id)
+            ->where('id', $validated['wallet_id'])
+            ->where('is_sandbox', true)
+            ->firstOrFail();
+
+        $wallet->increment('usdt_balance', 1000);
+        $wallet->increment('bnb_balance', 0.25);
+
+        return response()->json([
+            'message' => '+1,000.00 Test USDT & +0.25 Test BNB minted to your sandbox wallet!',
+            'wallet' => $wallet->fresh(),
+        ]);
+    }
+
+    public function simulateDeposit(Request $request)
+    {
+        $validated = $request->validate([
+            'wallet_id' => ['required', 'integer'],
+            'amount_usdt' => ['required', 'numeric', 'min:0.001', 'max:5000'],
+        ]);
+
+        $amountUsdt = round((float) $validated['amount_usdt'], 6);
+        $usdtRate = (float) SystemSetting::getValue('usdt_rate', '85');
+        $amountInr = round($amountUsdt * $usdtRate, 2);
+        $gasFeeBnb = 0.00042;
+
+        $result = DB::transaction(function () use ($request, $validated, $amountUsdt, $amountInr, $gasFeeBnb) {
+            $wallet = CryptoWallet::where('user_id', $request->user()->id)
+                ->where('id', $validated['wallet_id'])
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ((float) $wallet->usdt_balance < $amountUsdt) {
+                abort(422, 'Insufficient Test USDT balance in connected wallet. Use Faucet to mint Test USDT.');
+            }
+            if ((float) $wallet->bnb_balance < $gasFeeBnb) {
+                abort(422, 'Insufficient Test BNB for BEP20 gas fee.');
+            }
+
+            $wallet->decrement('usdt_balance', $amountUsdt);
+            $wallet->decrement('bnb_balance', $gasFeeBnb);
+
+            $txHash = '0x' . bin2hex(random_bytes(32));
+
+            $deposit = Deposit::create([
+                'user_id' => $request->user()->id,
+                'type' => 'web3_usdt',
+                'payment_method' => 'USDT_BEP20',
+                'amount_usdt' => $amountUsdt,
+                'amount_inr' => $amountInr,
+                'tx_hash' => $txHash,
+                'wallet_address' => $wallet->address,
+                'status' => 'Completed',
+            ]);
+
+            $user = User::where('id', $request->user()->id)->lockForUpdate()->first();
+            $user->increment('fund_wallet', $amountInr);
+
+            return [
+                'deposit' => $deposit,
+                'wallet' => $wallet->fresh(),
+                'fund_wallet' => $user->fresh()->fund_wallet,
+            ];
+        });
+
+        return response()->json([
+            'message' => "Web3 BEP20 Deposit Confirmed! ₹{$amountInr} credited to your Fund Wallet.",
+            ...$result,
+        ]);
+    }
+}
