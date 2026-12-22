@@ -96,8 +96,8 @@ export const CryptoWalletDrawer: React.FC<Props> = ({ open, onClose, onWalletUpd
         <div className="p-3.5 rounded-xl bg-indigo-500/10 border border-indigo-500/25 text-xs text-indigo-200 leading-relaxed flex gap-2.5">
           <ShieldCheck className="w-4 h-4 text-indigo-400 shrink-0 mt-0.5" />
           <span>
-            Works like <strong>Razorpay Test Mode</strong> for Web3 Crypto. Mint free Test USDT &amp; Test BNB to
-            test real-time BEP20 deposits and crypto withdrawals without spending real funds. (1 USDT = ₹{usdtRate})
+            Web3 Crypto Testnet Sandbox. Mint free Test USDT &amp; Test BNB to test real-time BEP20 deposits and
+            crypto withdrawals without spending real funds. (1 USDT = ₹{usdtRate})
           </span>
         </div>
 
