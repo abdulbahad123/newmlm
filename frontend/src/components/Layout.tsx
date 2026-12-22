@@ -167,8 +167,9 @@ export const Layout: React.FC<{
   };
 
   const handleLogout = async () => {
+    const isAdmin = user?.role === 'admin';
     await logout();
-    navigate('/login');
+    navigate(isAdmin ? '/admin/login' : '/login');
   };
 
   let lastSection = '';

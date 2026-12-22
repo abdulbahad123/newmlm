@@ -20,8 +20,8 @@ api.interceptors.response.use(
   (err) => {
     if (err.response?.status === 401) {
       localStorage.removeItem('auth_token');
-      if (!window.location.pathname.startsWith('/login') && !window.location.pathname.startsWith('/register')) {
-        window.location.href = '/login';
+      if (!window.location.pathname.startsWith('/login') && !window.location.pathname.startsWith('/admin/login') && !window.location.pathname.startsWith('/register')) {
+        window.location.href = window.location.pathname.startsWith('/admin') ? '/admin/login' : '/login';
       }
     }
     return Promise.reject(err);

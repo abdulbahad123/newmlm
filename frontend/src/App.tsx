@@ -2,6 +2,7 @@ import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { Login } from './pages/Login';
+import { AdminLogin } from './pages/AdminLogin';
 import { Register } from './pages/Register';
 import { Dashboard } from './pages/Dashboard';
 import { AddFund } from './pages/AddFund';
@@ -32,7 +33,7 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode; adminOnly?: boolean 
   if (loading) {
     return <div className="min-h-screen bg-black flex items-center justify-center text-slate-400 text-sm">Loading...</div>;
   }
-  if (!user) return <Navigate to="/login" replace />;
+  if (!user) return <Navigate to={adminOnly ? '/admin/login' : '/login'} replace />;
   if (adminOnly && user.role !== 'admin') return <Navigate to="/dashboard/user" replace />;
   return <>{children}</>;
 };
@@ -52,6 +53,7 @@ export function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<Login />} />
+          <Route path="/admin/login" element={<AdminLogin />} />
           <Route path="/register" element={<Register />} />
 
           <Route path="/dashboard/user" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />

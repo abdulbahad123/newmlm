@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Lock, Mail, Shield, Sparkles, User } from 'lucide-react';
+import { Lock, Mail, Sparkles, User } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 export const Login: React.FC = () => {
-  const { login, demoLogin } = useAuth();
+  const { login, demoLogin, logout } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -17,7 +17,12 @@ export const Login: React.FC = () => {
     setLoading(true);
     try {
       const u = await login(email, password);
-      navigate(u.role === 'admin' ? '/admin' : '/dashboard/user');
+      if (u.role === 'admin') {
+        await logout();
+        setError('Please use /admin/login to sign in as Admin.');
+        return;
+      }
+      navigate('/dashboard/user');
     } catch (err: any) {
       setError(err.response?.data?.message || 'Login failed.');
     } finally {
@@ -25,12 +30,12 @@ export const Login: React.FC = () => {
     }
   };
 
-  const handleDemo = async (role: 'user' | 'admin') => {
+  const handleDemoUser = async () => {
     setError(null);
     setLoading(true);
     try {
-      const u = await demoLogin(role);
-      navigate(u.role === 'admin' ? '/admin' : '/dashboard/user');
+      await demoLogin('user');
+      navigate('/dashboard/user');
     } catch (err: any) {
       setError(err.response?.data?.message || 'Demo login failed. Ensure database is seeded.');
     } finally {
@@ -43,10 +48,10 @@ export const Login: React.FC = () => {
       <div className="w-full max-w-md glass-card rounded-3xl p-7 sm:p-8 space-y-6">
         <div className="text-center space-y-1.5">
           <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-blue-600 flex items-center justify-center font-black text-lg mx-auto shadow-lg shadow-indigo-500/30">
-            L4
+            N
           </div>
           <h1 className="text-2xl font-extrabold tracking-tight text-white">SIGN IN</h1>
-          <p className="text-xs text-slate-400">Access your Level4 Crypto MLM Dashboard</p>
+          <p className="text-xs text-slate-400">Access your nooryak Crypto MLM Dashboard</p>
         </div>
 
         {error && (
@@ -97,26 +102,16 @@ export const Login: React.FC = () => {
 
         <div className="pt-2 border-t border-white/10 space-y-2.5">
           <div className="text-[11px] text-center text-slate-400 flex items-center justify-center gap-1">
-            <Sparkles className="w-3.5 h-3.5 text-amber-400" /> Quick Sandbox Demo Access
+            <Sparkles className="w-3.5 h-3.5 text-emerald-400" /> Quick Sandbox Demo Access
           </div>
-          <div className="grid grid-cols-2 gap-2.5">
-            <button
-              type="button"
-              onClick={() => handleDemo('user')}
-              disabled={loading}
-              className="flex items-center justify-center gap-1.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-semibold transition-colors"
-            >
-              <User className="w-3.5 h-3.5" /> Demo User
-            </button>
-            <button
-              type="button"
-              onClick={() => handleDemo('admin')}
-              disabled={loading}
-              className="flex items-center justify-center gap-1.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-semibold transition-colors"
-            >
-              <Shield className="w-3.5 h-3.5" /> Demo Admin
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={handleDemoUser}
+            disabled={loading}
+            className="w-full flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-semibold transition-colors"
+          >
+            <User className="w-3.5 h-3.5" /> Demo User Login
+          </button>
         </div>
 
         <p className="text-center text-xs text-slate-400">
