@@ -14,6 +14,8 @@ class DemoRestrictCrudMiddleware
             $allowed = [
                 'api/auth',
                 'api/login',
+                'api/demo-login',
+                'api/admin/login',
                 'api/logout',
                 'api/register',
                 'api/refresh',
@@ -21,6 +23,8 @@ class DemoRestrictCrudMiddleware
                 'api/reset-password',
                 'sanctum/csrf-cookie',
                 'login',
+                'demo-login',
+                'admin/login',
                 'logout',
             ];
 

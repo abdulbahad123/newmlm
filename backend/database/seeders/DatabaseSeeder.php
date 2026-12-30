@@ -301,5 +301,7 @@ class DatabaseSeeder extends Seeder
             'sender_role' => 'admin',
             'message' => 'Your BEP20 Sandbox Wallet is active and verified for instant test deposits & payouts!',
         ]);
+
+        $this->call(DemoGenealogySeeder::class);
     }
 }
