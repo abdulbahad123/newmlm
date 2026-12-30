@@ -24,6 +24,7 @@ import {
   AdminUsers,
   AdminWithdrawals,
 } from './pages/AdminPages';
+import { AdminGenealogy } from './pages/AdminGenealogy';
 
 const ProtectedRoute: React.FC<{ children: React.ReactNode; adminOnly?: boolean }> = ({
   children,
@@ -86,6 +87,7 @@ export function App() {
           {/* Admin Panel Routes */}
           <Route path="/admin" element={<ProtectedRoute adminOnly><AdminOverview /></ProtectedRoute>} />
           <Route path="/admin/users" element={<ProtectedRoute adminOnly><AdminUsers /></ProtectedRoute>} />
+          <Route path="/admin/genealogy" element={<ProtectedRoute adminOnly><AdminGenealogy /></ProtectedRoute>} />
           <Route path="/admin/deposits" element={<ProtectedRoute adminOnly><AdminDeposits /></ProtectedRoute>} />
           <Route path="/admin/withdrawals" element={<ProtectedRoute adminOnly><AdminWithdrawals /></ProtectedRoute>} />
           <Route path="/admin/tickets" element={<ProtectedRoute adminOnly><AdminTickets /></ProtectedRoute>} />

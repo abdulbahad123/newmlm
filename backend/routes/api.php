@@ -80,6 +80,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // Admin Panel Routes (Protected by EnsureAdminMiddleware)
     Route::prefix('admin')->middleware('admin')->group(function () {
         Route::get('/overview', [AdminController::class, 'overview']);
+        Route::get('/genealogy', [AdminController::class, 'genealogy']);
         Route::get('/users', [AdminController::class, 'users']);
         Route::patch('/users/{id}/status', [AdminController::class, 'toggleUserStatus']);
         Route::post('/users/{id}/wallet', [AdminController::class, 'adjustWallet']);

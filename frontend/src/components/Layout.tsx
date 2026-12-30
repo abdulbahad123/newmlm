@@ -71,6 +71,7 @@ export const Layout: React.FC<{
           items: [
             { label: 'Admin Overview', to: '/admin' },
             { label: 'Manage Users', to: '/admin/users' },
+            { label: 'Genealogy Tree', to: '/admin/genealogy' },
             { label: 'Deposit Requests', to: '/admin/deposits' },
             { label: 'Crypto Withdrawals', to: '/admin/withdrawals' },
             { label: 'Support Tickets', to: '/admin/tickets' },

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { ZoomableTreeCanvas } from '../components/ZoomableTreeCanvas';
 import {
   AlertTriangle,
   ArrowLeftRight,
@@ -445,15 +446,12 @@ export const Dashboard: React.FC = () => {
 
         {/* Direct & Downline Network Tree Diagram */}
         {network_tree && (
-          <div className="glass-card rounded-3xl p-6 space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h3 className="text-base font-bold text-white">Direct &amp; Downline Network Diagram</h3>
-                <p className="text-xs text-slate-400 mt-0.5">
-                  Interactive hierarchy: You → Direct Members (Level 1) → Downline (Levels 2–3)
-                </p>
-              </div>
-              <div className="flex items-center gap-3 text-xs">
+          <ZoomableTreeCanvas
+            title="Direct & Downline Network Diagram"
+            subtitle="Interactive hierarchy: You → Direct Members (Level 1) → Downline (Levels 2–3)"
+            minHeight={420}
+            headerRight={
+              <div className="flex flex-wrap items-center gap-3 text-xs">
                 <span className="flex items-center gap-1.5 text-slate-300">
                   <span className="w-2.5 h-2.5 rounded-full bg-[#3b66f5]" /> You
                 </span>
@@ -465,15 +463,14 @@ export const Dashboard: React.FC = () => {
                 </span>
                 <Link
                   to="/team-users"
-                  className="ml-2 text-[#4f6ef7] hover:text-blue-400 font-semibold flex items-center gap-1"
+                  className="ml-1 text-[#4f6ef7] hover:text-blue-400 font-semibold flex items-center gap-1"
                 >
                   Full Tree <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
-            </div>
-
-            <div className="overflow-x-auto pb-2">
-              <div className="min-w-[680px] flex flex-col items-center">
+            }
+          >
+            <div className="min-w-[680px] flex flex-col items-center">
                 {(() => {
                   const renderNode = (node: any): React.ReactNode => {
                     const isRoot = node.level === 0;
@@ -536,9 +533,8 @@ export const Dashboard: React.FC = () => {
                   };
                   return renderNode(network_tree);
                 })()}
-              </div>
             </div>
-          </div>
+          </ZoomableTreeCanvas>
         )}
 
         {/* Recent Earnings Table */}
