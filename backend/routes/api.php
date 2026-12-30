@@ -65,6 +65,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // Network & Ranks
     Route::get('/network/direct', [NetworkController::class, 'directUsers']);
     Route::get('/network/team', [NetworkController::class, 'teamUsers']);
+    Route::get('/network/genealogy', [NetworkController::class, 'genealogy']);
     Route::get('/ranks', [NetworkController::class, 'rankAchievement']);
 
     // Income Reports

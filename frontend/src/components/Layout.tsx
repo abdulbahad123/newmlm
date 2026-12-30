@@ -90,6 +90,7 @@ export const Layout: React.FC<{
         items: [
           { label: 'Direct Members', to: '/direct-users' },
           { label: 'Downline Network', to: '/team-users' },
+          { label: 'Genealogy Tree', to: '/genealogy-tree' },
         ],
       },
       {

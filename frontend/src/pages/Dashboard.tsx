@@ -462,7 +462,7 @@ export const Dashboard: React.FC = () => {
                   <span className="w-2.5 h-2.5 rounded-full bg-slate-500" /> Inactive
                 </span>
                 <Link
-                  to="/team-users"
+                  to="/genealogy-tree"
                   className="ml-1 text-[#4f6ef7] hover:text-blue-400 font-semibold flex items-center gap-1"
                 >
                   Full Tree <ArrowRight className="w-3.5 h-3.5" />

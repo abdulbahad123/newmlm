@@ -172,4 +172,60 @@ class NetworkController extends Controller
             'ranks' => $evaluated,
         ]);
     }
+
+    public function genealogy(Request $request)
+    {
+        $root = $request->user();
+        $allUsers = User::select('id', 'uid', 'username', 'first_name', 'last_name', 'email', 'status', 'package_value', 'main_wallet', 'sponsor_id')
+            ->orderBy('id')
+            ->get();
+
+        $bySponsor = $allUsers->groupBy('sponsor_id');
+        $visited = [];
+        $stats = [
+            'total_downlines' => 0,
+            'active_count' => 0,
+            'inactive_count' => 0,
+            'direct_count' => ($bySponsor->get($root->id) ?? collect())->count(),
+            'total_business' => 0.0,
+            'levels_deep' => 0,
+        ];
+
+        $buildTree = function (User $node, int $depth) use (&$buildTree, $bySponsor, &$visited, &$stats) {
+            $visited[$node->id] = true;
+            if ($depth > 0) {
+                $stats['total_downlines']++;
+                if (strtolower((string) $node->status) === 'active') {
+                    $stats['active_count']++;
+                } else {
+                    $stats['inactive_count']++;
+                }
+                $stats['total_business'] += (float) $node->package_value;
+                if ($depth > $stats['levels_deep']) {
+                    $stats['levels_deep'] = $depth;
+                }
+            }
+
+            $children = ($depth < 8)
+                ? ($bySponsor->get($node->id) ?? collect())->filter(fn ($c) => !isset($visited[$c->id]))->values()
+                : collect();
+
+            return [
+                'id' => $node->id,
+                'uid' => $node->uid,
+                'username' => $node->username,
+                'name' => trim("{$node->first_name} {$node->last_name}"),
+                'status' => $node->status,
+                'package_value' => (float) $node->package_value,
+                'level' => $depth,
+                'direct_count' => ($bySponsor->get($node->id) ?? collect())->count(),
+                'children' => $children->map(fn ($c) => $buildTree($c, $depth + 1))->values(),
+            ];
+        };
+
+        $tree = $buildTree($root, 0);
+        $stats['total_business'] = round($stats['total_business'], 2);
+
+        return response()->json(['tree' => $tree, 'stats' => $stats]);
+    }
 }

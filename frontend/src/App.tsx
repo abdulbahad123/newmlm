@@ -13,6 +13,7 @@ import { Topup } from './pages/Topup';
 import { Withdrawal } from './pages/Withdrawal';
 import { HistoryPage } from './pages/HistoryPages';
 import { NetworkPage } from './pages/NetworkPages';
+import { UserGenealogy } from './pages/UserGenealogy';
 import { GeneralIncomeReport, IncomeDetailsPage } from './pages/IncomePages';
 import { RankAchievement } from './pages/RankAchievement';
 import { SupportCenter } from './pages/SupportCenter';
@@ -60,6 +61,7 @@ export function App() {
           <Route path="/dashboard/user" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
           <Route path="/direct-users" element={<ProtectedRoute><NetworkPage mode="direct" /></ProtectedRoute>} />
           <Route path="/team-users" element={<ProtectedRoute><NetworkPage mode="team" /></ProtectedRoute>} />
+          <Route path="/genealogy-tree" element={<ProtectedRoute><UserGenealogy /></ProtectedRoute>} />
 
           <Route path="/user/fund/add" element={<ProtectedRoute><AddFund /></ProtectedRoute>} />
           <Route path="/add-fund/history" element={<ProtectedRoute><HistoryPage mode="add-fund" /></ProtectedRoute>} />
