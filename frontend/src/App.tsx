@@ -26,6 +26,7 @@ import {
   AdminWithdrawals,
 } from './pages/AdminPages';
 import { AdminGenealogy } from './pages/AdminGenealogy';
+import { DemoModals } from './components/DemoModals';
 
 const ProtectedRoute: React.FC<{ children: React.ReactNode; adminOnly?: boolean }> = ({
   children,
@@ -53,6 +54,7 @@ export function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
+        <DemoModals />
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/admin/login" element={<AdminLogin />} />
