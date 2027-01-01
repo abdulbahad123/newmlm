@@ -27,20 +27,23 @@ export const DemoModals: React.FC = () => {
     location.pathname.startsWith('/admin/login') ||
     location.pathname.startsWith('/register');
 
+  const isLoggedIn = Boolean(user);
+  const userRole = user?.role || 'user';
+
   useEffect(() => {
-    if (!user || isAuthPage) return;
+    if (!isLoggedIn || isAuthPage) return;
     if (sessionStorage.getItem('enquiry_popup_shown') === '1') return;
 
     const timer = setTimeout(() => {
       sessionStorage.setItem('enquiry_popup_shown', '1');
-      setSource(user.role === 'admin' ? `${PROJECT_SOURCE}_admin` : `${PROJECT_SOURCE}_user`);
+      setSource(userRole === 'admin' ? `${PROJECT_SOURCE}_admin` : `${PROJECT_SOURCE}_user`);
       setSubmitted(false);
       setError('');
       setShowEnquiry(true);
     }, 60000);
 
     return () => clearTimeout(timer);
-  }, [user, isAuthPage]);
+  }, [isLoggedIn, isAuthPage, userRole]);
 
   useEffect(() => {
     const onRestricted = () => setShowRestricted(true);
